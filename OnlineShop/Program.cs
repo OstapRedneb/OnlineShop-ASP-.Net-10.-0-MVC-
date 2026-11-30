@@ -1,8 +1,10 @@
+using Microsoft.EntityFrameworkCore;
 using OnlineShop.Db.Interfaces;
 using OnlineShop.Db.Services;
 using OnlineShop.Services.Interfaces;
 using OnlineShop.Services.JsonServices;
 using Serilog;
+using OnlineShop.Db;
 
 namespace OnlineShop
 {
@@ -23,13 +25,14 @@ namespace OnlineShop
                         .Enrich.WithProperty("ApplicationName", "Cyber Shop")
                 );
 
-            builder.Services.AddTransient<IProductService, ProductServiceDb>();
-            builder.Services.AddTransient<ICartService, CartServiceDb>();
-            builder.Services.AddTransient<IFavoriteService,  FavoriteService>();
-            builder.Services.AddTransient<IOrderListService, OrderListService>();
-            builder.Services.AddTransient<IComparatorService, ComparatorService>();
-            builder.Services.AddTransient<IUserService, UserService>();
-            builder.Services.AddTransient<IRoleService, RoleService>();
+            builder.Services.AddSingleton<DatabaseContext>();
+            builder.Services.AddScoped<IProductService, ProductServiceDb>();
+            builder.Services.AddScoped<ICartService, CartServiceDb>();
+            builder.Services.AddScoped<IFavoriteService,  FavoriteService>();
+            builder.Services.AddScoped<IOrderListService, OrderListService>();
+            builder.Services.AddScoped<IComparatorService, ComparatorService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
 
             var app = builder.Build();
 

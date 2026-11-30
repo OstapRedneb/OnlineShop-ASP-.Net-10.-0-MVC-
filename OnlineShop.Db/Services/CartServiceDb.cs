@@ -5,33 +5,33 @@ using OnlineShop.Db.Models;
 
 namespace OnlineShop.Db.Services;
 
-public class CartServiceDb : ICartService
+public class CartServiceDb(DatabaseContext database) : ICartService
 {
-    private DatabaseContext _database = new DatabaseContext();
     public List<Cart> GetAll()
     {
-        return _database
+        return database
             .Carts
-            .AsNoTracking()
             .Include(cart => cart.Positions)
-            .ThenInclude(position => position.Product).ToList();
+            .ThenInclude(position => position.Product)
+            .AsNoTracking()
+            .ToList();
     }
     public Cart? GetById(Guid id)
     {
-        return _database
+        return database
             .Carts
-            .AsNoTracking()
             .Include(cart => cart.Positions)
-            .ThenInclude(position => position.Product).ToList()
+            .ThenInclude(position => position.Product)
+            .AsNoTracking()
             .FirstOrDefault(cart => cart.Id == id);
     }
     public bool Add(Cart? cart)
     {
-        if (cart is null || _database.Carts.Any(cartInMemory => cartInMemory.Id == cart.Id))
+        if (cart is null || database.Carts.Any(cartInMemory => cartInMemory.Id == cart.Id))
             return false;
 
-        _database.Carts.Add(cart);
-        _database.SaveChanges();
+        database.Carts.Add(cart);
+        database.SaveChanges();
 
         return true;
     }
@@ -41,13 +41,17 @@ public class CartServiceDb : ICartService
     }
     public bool Update(Cart cart)
     {
-        _database.Carts.Update(cart);
-        _database.SaveChanges();
+        if (!database.Carts.Any(cartDb => cartDb.Id == cart.Id))
+        {
+            return Add(cart);
+        }
+        database.Carts.Update(cart);
+        database.SaveChanges();
         return true;
     }
     public void Clear()
     {
-        _database.Carts.AddRange(_database.Carts);
-        _database.SaveChanges();
+        database.Carts.AddRange(database.Carts);
+        database.SaveChanges();
     }
 }

@@ -5,12 +5,11 @@ using OnlineShop.Db.Models;
 
 namespace OnlineShop.Db.Services;
 
-public class ProductServiceDb : IProductService
+public class ProductServiceDb(DatabaseContext database) : IProductService
 {
-    private DatabaseContext _database = new DatabaseContext();
     public List<Product> GetAll()
     {
-        return _database
+        return database
             .Products
             .AsNoTracking()
             .Include(p => p.Positions)
@@ -19,7 +18,7 @@ public class ProductServiceDb : IProductService
     }
     public List<Product> GetAllWithDeleted()
     {
-        return _database
+        return database
             .Products
             .AsNoTracking()
             .Include(p => p.Positions)
@@ -27,17 +26,17 @@ public class ProductServiceDb : IProductService
     }
     public Product? GetById(Guid id)
     {
-        Product product = _database.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
-        _database.Entry(product).Collection(prod => prod.Positions).Load();
+        Product product = database.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
+        database.Entry(product).Collection(prod => prod.Positions).Load();
         return product;
     }
     public bool Add(Product? product)
     {
-        if (product is null || _database.Products.Any(productInMemory => productInMemory.Id == product.Id))
+        if (product is null || database.Products.Any(productInMemory => productInMemory.Id == product.Id))
             return false;
 
-        _database.Products.Add(product);
-        _database.SaveChanges();
+        database.Products.Add(product);
+        database.SaveChanges();
 
         return true;
     }
@@ -47,12 +46,17 @@ public class ProductServiceDb : IProductService
     }
     public bool Update(Product product)
     {
-        _database.SaveChanges();
+        if (!database.Products.Any(productDb => productDb.Id == product.Id))
+        {
+            return Add(product);
+        }
+        database.Products.Update(product);
+        database.SaveChanges();
         return true;
     }
     public void Clear()
     {
-        _database.Products.AddRange(_database.Products);
-        _database.SaveChanges();
+        database.Products.AddRange(database.Products);
+        database.SaveChanges();
     }
 }
