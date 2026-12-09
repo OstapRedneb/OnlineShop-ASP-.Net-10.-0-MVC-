@@ -11,7 +11,6 @@ public class ProductServiceDb(DatabaseContext database) : IProductService
     {
         return database
             .Products
-            .AsNoTracking()
             .Include(p => p.Positions)
             .Where(product => !product.IsDeleted)
             .ToList();
@@ -20,13 +19,12 @@ public class ProductServiceDb(DatabaseContext database) : IProductService
     {
         return database
             .Products
-            .AsNoTracking()
             .Include(p => p.Positions)
             .ToList();
     }
     public Product? GetById(Guid id)
     {
-        Product product = database.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
+        Product product = database.Products.FirstOrDefault(product => product.Id == id);
         database.Entry(product).Collection(prod => prod.Positions).Load();
         return product;
     }
@@ -50,13 +48,11 @@ public class ProductServiceDb(DatabaseContext database) : IProductService
         {
             return Add(product);
         }
-        database.Products.Update(product);
         database.SaveChanges();
         return true;
     }
     public void Clear()
     {
-        database.Products.AddRange(database.Products);
-        database.SaveChanges();
+        database.Products.ExecuteDelete();
     }
 }

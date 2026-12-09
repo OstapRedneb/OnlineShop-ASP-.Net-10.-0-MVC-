@@ -25,14 +25,23 @@ namespace OnlineShop.Controllers
             Cart? cart = cartService.GetById(Info.Info.CommonCartId);
             Product? product = productService.GetById(productId);
 
+            if (product is null)
+                return NotFound();
+
             if (cart is null)
             {
-                cart = new Cart() { Id = Info.Info.CommonCartId };
+                cart = new Cart() { Id = Info.Info.CommonCartId, Positions = {new Position(){Product = product, Quantity = 1}} };
+                cartService.Add(cart);
             }
+            else
+            {
+                if (cart.Positions.Any(pos => pos.Product.Id == product.Id))
+                    cart.Positions.First(pos => pos.Product.Id == productId).Quantity++;
+                else
+                    cart.Positions.Add(new Position(){Product = product, Quantity = 1});
 
-            cart.Positions.Add(new Position() {Product = product, Quantity = 1});
-
-            cartService.Update(cart);
+                cartService.Update(cart);
+            }
 
             return RedirectToAction("Index");
         }
@@ -57,10 +66,10 @@ namespace OnlineShop.Controllers
 
                 else 
                     position.Quantity--;
-
-                cartService.Update(cart);
             }
 
+            cartService.Update(cart);
+            
             return RedirectToAction("Index");
         }
         public IActionResult Clear()

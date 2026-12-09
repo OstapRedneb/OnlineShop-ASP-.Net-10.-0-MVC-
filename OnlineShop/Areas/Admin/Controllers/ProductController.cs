@@ -17,7 +17,7 @@ namespace OnlineShop.Areas.Admin.Controllers
 
             List<Product> products = productService.GetAll();
 
-            return View(products.Select(product => (ProductViewModel)product));
+            return View(products.Select(product => (ProductViewModel)product).ToList());
         }
         public IActionResult Create()
         {
@@ -45,7 +45,7 @@ namespace OnlineShop.Areas.Admin.Controllers
                 return RedirectToAction("Index", "Home", new {area = ""});
 
             Product? product = productService.GetById(id);
-            return View(product);
+            return View((ProductViewModel)product);
         }
         [HttpPost]
         public IActionResult Edit(ProductViewModel product)
@@ -56,7 +56,14 @@ namespace OnlineShop.Areas.Admin.Controllers
             if (!ModelState.IsValid)
                 return View(product);
 
-            productService.Update((Product)product);
+            Product? productDb = productService.GetById(product.Id);
+
+            productDb.Description = product.Description;
+            productDb.IsDeleted = product.IsDeleted;
+            productDb.Name = product.Name;
+            productDb.Price = product.Price;
+
+            productService.Update(productDb);
 
             return RedirectToAction("Index");
         }

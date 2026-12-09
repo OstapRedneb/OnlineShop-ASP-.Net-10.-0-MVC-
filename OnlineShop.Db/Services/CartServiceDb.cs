@@ -13,7 +13,6 @@ public class CartServiceDb(DatabaseContext database) : ICartService
             .Carts
             .Include(cart => cart.Positions)
             .ThenInclude(position => position.Product)
-            .AsNoTracking()
             .ToList();
     }
     public Cart? GetById(Guid id)
@@ -22,7 +21,6 @@ public class CartServiceDb(DatabaseContext database) : ICartService
             .Carts
             .Include(cart => cart.Positions)
             .ThenInclude(position => position.Product)
-            .AsNoTracking()
             .FirstOrDefault(cart => cart.Id == id);
     }
     public bool Add(Cart? cart)
@@ -45,13 +43,11 @@ public class CartServiceDb(DatabaseContext database) : ICartService
         {
             return Add(cart);
         }
-        database.Carts.Update(cart);
         database.SaveChanges();
         return true;
     }
     public void Clear()
     {
-        database.Carts.AddRange(database.Carts);
-        database.SaveChanges();
+        database.Carts.ExecuteDelete();
     }
 }
